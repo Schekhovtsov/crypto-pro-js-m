@@ -4954,11 +4954,11 @@ exports._generateCadesFn = function (callback) {
     var cadesGeneratorsAPI = Boolean(cadesplugin.CreateObjectAsync);
     var callbackName = callback.name || 'dynamicFn';
     var callbackLiteral = String(callback);
-    var callbackArguments = ((_a = callbackLiteral.match(/^function[\s\w]*?\((.*?)\)/)) === null || _a === void 0 ? void 0 : _a[1]) || '';
+    var callbackArguments = ((_a = callbackLiteral.match(/^function[\s\w$]*?\((.*?)\)/)) === null || _a === void 0 ? void 0 : _a[1]) || '';
     var callbackBody = callbackLiteral.replace(/^.*?{([\s\S]*?)}$/, '$1');
     var crossEnvCallbackLiteral = String(new (cadesGeneratorsAPI ? getGeneratorConstructor() : Function)(callbackArguments, callbackBody));
-    crossEnvCallbackLiteral = crossEnvCallbackLiteral.replace(/\w+?\.__createCadesPluginObject__(\([\s\S]*?\))/gm, "cadesplugin.CreateObject" + (cadesGeneratorsAPI ? 'Async' : '') + "$1");
-    crossEnvCallbackLiteral = crossEnvCallbackLiteral.replace(/\w+?\.__cadesAsyncToken__\s*?\+\s*?\b/gm, cadesGeneratorsAPI ? 'yield ' : '');
+    crossEnvCallbackLiteral = crossEnvCallbackLiteral.replace(/[$\w]+\.__createCadesPluginObject__(\([\s\S]*?\))/gm, "cadesplugin.CreateObject" + (cadesGeneratorsAPI ? 'Async' : '') + "$1");
+    crossEnvCallbackLiteral = crossEnvCallbackLiteral.replace(/[$\w]+\.__cadesAsyncToken__\s*\+\s*/g, cadesGeneratorsAPI ? 'yield ' : '');
     if (!cadesGeneratorsAPI) {
         crossEnvCallbackLiteral = crossEnvCallbackLiteral.replace(/propset_(.*?)\((.*?)\)/gm, '$1 = $2');
     }

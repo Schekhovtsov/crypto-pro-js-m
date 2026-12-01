@@ -11,19 +11,19 @@ export const _generateCadesFn = (callback: Function): string => {
   const cadesGeneratorsAPI = Boolean(cadesplugin.CreateObjectAsync);
   const callbackName = callback.name || 'dynamicFn';
   const callbackLiteral = String(callback);
-  const callbackArguments = callbackLiteral.match(/^function[\s\w]*?\((.*?)\)/)?.[1] || '';
+  const callbackArguments = callbackLiteral.match(/^function[\s\w$]*?\((.*?)\)/)?.[1] || '';
   const callbackBody = callbackLiteral.replace(/^.*?{([\s\S]*?)}$/, '$1');
   let crossEnvCallbackLiteral = String(
     new (cadesGeneratorsAPI ? getGeneratorConstructor() : Function)(callbackArguments, callbackBody),
   );
 
   crossEnvCallbackLiteral = crossEnvCallbackLiteral.replace(
-    /\w+?\.__createCadesPluginObject__(\([\s\S]*?\))/gm,
+    /[$\w]+\.__createCadesPluginObject__(\([\s\S]*?\))/gm,
     `cadesplugin.CreateObject${cadesGeneratorsAPI ? 'Async' : ''}$1`,
   );
 
   crossEnvCallbackLiteral = crossEnvCallbackLiteral.replace(
-    /\w+?\.__cadesAsyncToken__\s*?\+\s*?\b/gm,
+    /[$\w]+\.__cadesAsyncToken__\s*\+\s*/g,
     cadesGeneratorsAPI ? 'yield ' : '',
   );
 
